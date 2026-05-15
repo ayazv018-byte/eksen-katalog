@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Eksen Güvenlik - Ürün Kataloğu</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f5f5f5;color:#1a1a1a}
+.wrap{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:210px;flex-shrink:0;background:#fff;border-right:1px solid #e8e8e8;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-logo{padding:16px;border-bottom:1px solid #e8e8e8}
+.sb-logo-text{font-size:22px;font-weight:700;color:#7a1a1a;letter-spacing:3px}
+.sb-logo-sub{font-size:10px;color:#888;letter-spacing:0.5px;margin-top:2px}
+.sb-baslik{font-size:10px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:1px;padding:12px 14px 6px}
+.sb-item{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;font-size:13px;color:#444;cursor:pointer;border-left:2px solid transparent;transition:all 0.15s}
+.sb-item:hover{background:#fdf5f5;color:#7a1a1a}
+.sb-item.aktif{color:#7a1a1a;border-left-color:#7a1a1a;background:#fdf5f5;font-weight:500}
+.sb-sayi{font-size:11px;background:#f0f0f0;border-radius:10px;padding:1px 7px;color:#888}
+.sb-item.aktif .sb-sayi{background:#7a1a1a;color:#fff}
+.sb-alt{padding:6px 14px 6px 26px;font-size:12px;color:#888;cursor:pointer;display:flex;align-items:center;gap:5px}
+.sb-alt:hover{color:#7a1a1a}
+.sb-alt.aktif{color:#7a1a1a;font-weight:500}
+.sb-alt::before{content:'—';opacity:0.4;font-size:10px}
+
+/* ANA İÇERİK */
+.main{flex:1;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid #e8e8e8;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:10}
+.search{display:flex;align-items:center;gap:8px;border:1px solid #e0e0e0;border-radius:7px;padding:7px 12px;flex:1;max-width:300px;background:#f9f9f9}
+.search input{border:none;background:none;font-size:13px;outline:none;font-family:'Inter',sans-serif;color:#1a1a1a;width:100%}
+.search input::placeholder{color:#aaa}
+.topbar-sag{display:flex;align-items:center;gap:8px}
+.sort-sel{border:1px solid #e0e0e0;border-radius:7px;padding:6px 10px;font-size:12px;font-family:'Inter',sans-serif;color:#444;background:#fff;outline:none}
+.sepet-btn{display:flex;align-items:center;gap:6px;background:#7a1a1a;border:none;color:#fff;padding:7px 14px;border-radius:7px;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;font-weight:500;transition:background 0.2s}
+.sepet-btn:hover{background:#9b2020}
+.sepet-sayi{background:rgba(255,255,255,0.3);border-radius:10px;padding:1px 7px;font-size:11px;font-weight:600}
+.admin-btn{border:1px solid #e0e0e0;background:#fff;border-radius:7px;padding:7px 10px;cursor:pointer;font-size:13px;color:#666;transition:all 0.15s}
+.admin-btn:hover{border-color:#7a1a1a;color:#7a1a1a}
+
+/* BREADCRUMB */
+.breadcrumb{padding:12px 20px;font-size:12px;color:#888;border-bottom:1px solid #f0f0f0;background:#fff}
+.breadcrumb span{color:#7a1a1a;font-weight:500}
+
+/* GRID */
+.icerik{padding:16px 20px;flex:1}
+.icerik-ust{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.icerik-baslik{font-size:17px;font-weight:600;color:#1a1a1a}
+.icerik-sayi{font-size:12px;color:#888;margin-top:2px}
+.fiyat-uyari{background:#fff8e6;border:1px solid #f0d070;border-radius:7px;padding:9px 14px;font-size:13px;color:#7a5500;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.urun-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
+.urun-kart{background:#fff;border:1px solid #e8e8e8;border-radius:8px;overflow:hidden;cursor:pointer;transition:all 0.2s}
+.urun-kart:hover{border-color:#7a1a1a;box-shadow:0 4px 14px rgba(122,26,26,0.1);transform:translateY(-2px)}
+.urun-gorsel{height:150px;background:#f9f9f9;display:flex;align-items:center;justify-content:center;font-size:50px;border-bottom:1px solid #f0f0f0;overflow:hidden}
+.urun-gorsel img{width:100%;height:100%;object-fit:contain;padding:10px}
+.urun-bilgi{padding:10px 12px 12px}
+.urun-marka{font-size:10px;font-weight:600;color:#7a1a1a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
+.urun-ad{font-size:13px;font-weight:500;color:#1a1a1a;line-height:1.4;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.urun-kod{font-size:11px;color:#bbb;margin-bottom:8px}
+.urun-alt{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f0f0f0;padding-top:8px}
+.urun-fiyat{font-size:14px;font-weight:600;color:#7a1a1a}
+.urun-fiyat.gizli{font-size:11px;color:#aaa;font-weight:400;font-style:italic}
+.ekle-btn{background:#7a1a1a;border:none;color:#fff;padding:5px 12px;border-radius:5px;font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;transition:background 0.2s;white-space:nowrap}
+.ekle-btn:hover{background:#9b2020}
+.bos{text-align:center;color:#aaa;padding:4rem;font-size:14px}
+
+/* SAYFALAMA */
+.sayfalama{display:flex;justify-content:center;gap:6px;padding:20px}
+.sayfa-btn{width:32px;height:32px;border:1px solid #e8e8e8;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;transition:all 0.15s}
+.sayfa-btn:hover{border-color:#7a1a1a;color:#7a1a1a}
+.sayfa-btn.aktif{background:#7a1a1a;color:#fff;border-color:#7a1a1a}
+
+/* SEPET */
+.sepet-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;display:none}
+.sepet-overlay.aktif{display:block}
+.sepet-panel{position:fixed;right:0;top:0;bottom:0;width:360px;background:#fff;border-left:1px solid #e8e8e8;z-index:101;display:flex;flex-direction:column;transform:translateX(100%);transition:transform 0.3s;box-shadow:-4px 0 20px rgba(0,0,0,0.1)}
+.sepet-panel.aktif{transform:translateX(0)}
+.sepet-header{padding:16px 20px;background:#7a1a1a;color:#fff;display:flex;align-items:center;justify-content:space-between}
+.sepet-header h2{font-size:16px;font-weight:600}
+.kapat{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+.sepet-items{flex:1;overflow-y:auto;padding:12px 16px}
+.sepet-bos{text-align:center;color:#aaa;padding:3rem 0;font-size:14px}
+.sepet-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #f0f0f0;align-items:flex-start}
+.s-gorsel{width:50px;height:50px;border:1px solid #f0f0f0;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#f9f9f9;overflow:hidden}
+.s-gorsel img{width:100%;height:100%;object-fit:contain;padding:4px}
+.s-bilgi{flex:1}
+.s-ad{font-size:13px;font-weight:500;line-height:1.3}
+.s-kat{font-size:11px;color:#aaa;margin-top:2px}
+.s-adet{display:flex;align-items:center;gap:7px;margin-top:7px}
+.a-btn{width:22px;height:22px;border:1px solid #e0e0e0;background:none;border-radius:4px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.a-btn:hover{border-color:#7a1a1a;color:#7a1a1a}
+.a-sayi{font-size:13px;font-weight:500;min-width:18px;text-align:center}
+.s-sil{background:none;border:none;color:#ccc;cursor:pointer;font-size:16px;padding:4px;transition:color 0.15s}
+.s-sil:hover{color:#c0392b}
+.sepet-footer{padding:14px 16px;border-top:1px solid #f0f0f0}
+.s-not{width:100%;padding:8px 10px;border:1px solid #e0e0e0;border-radius:7px;font-size:13px;font-family:'Inter',sans-serif;resize:none;margin-bottom:10px;outline:none;color:#1a1a1a}
+.s-not:focus{border-color:#7a1a1a}
+.teklif-btn{width:100%;padding:10px;background:#7a1a1a;border:none;border-radius:7px;color:#fff;font-size:14px;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;margin-bottom:8px;transition:background 0.2s}
+.teklif-btn:hover{background:#9b2020}
+.wp-btn{width:100%;padding:10px;background:#25d366;border:none;border-radius:7px;color:#fff;font-size:14px;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;transition:background 0.2s}
+.wp-btn:hover{background:#1da851}
+
+/* TEKLİF MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.aktif{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
+.modal h2{font-size:17px;font-weight:600;margin-bottom:16px}
+.f-grup{margin-bottom:12px}
+.f-label{display:block;font-size:11px;font-weight:600;color:#888;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.3px}
+.f-input{width:100%;padding:9px 12px;border:1px solid #e0e0e0;border-radius:7px;font-size:13px;font-family:'Inter',sans-serif;outline:none;color:#1a1a1a;transition:border 0.2s}
+.f-input:focus{border-color:#7a1a1a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ozet{background:#f9f9f9;border:1px solid #e8e8e8;border-radius:7px;padding:10px 12px;margin-bottom:14px}
+.ozet-baslik{font-size:10px;font-weight:600;color:#7a1a1a;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.ozet-item{display:flex;justify-content:space-between;font-size:12px;color:#666;padding:2px 0}
+.gonder-btn{width:100%;padding:10px;background:#7a1a1a;border:none;border-radius:7px;color:#fff;font-size:14px;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;margin-top:8px;transition:background 0.2s}
+.gonder-btn:hover{background:#9b2020}
+.iptal{display:block;text-align:center;color:#888;font-size:13px;margin-top:10px;cursor:pointer}
+.iptal:hover{color:#7a1a1a}
+.basari{text-align:center;padding:2rem 0}
+.basari .icon{font-size:48px;margin-bottom:12px}
+.basari h3{font-size:18px;font-weight:600;margin-bottom:6px}
+.basari p{color:#888;font-size:14px}
+
+/* ADMİN */
+.admin-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:300;display:none;align-items:center;justify-content:center;padding:1rem}
+.admin-overlay.aktif{display:flex}
+.admin-modal{background:#fff;border-radius:12px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto}
+.admin-ust{padding:16px 20px;border-bottom:1px solid #e8e8e8;display:flex;align-items:center;justify-content:space-between}
+.admin-ust h2{font-size:16px;font-weight:600}
+.admin-icerik{padding:16px 20px}
+.admin-list{margin-bottom:16px;max-height:250px;overflow-y:auto}
+.admin-item{display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid #e8e8e8;border-radius:7px;margin-bottom:7px;font-size:13px}
+.admin-item-sol{display:flex;align-items:center;gap:10px}
+.admin-item-emoji{font-size:22px}
+.admin-item-ad{font-weight:500}
+.admin-item-kat{font-size:11px;color:#888}
+.admin-butonlar{display:flex;gap:6px}
+.d-btn{padding:4px 10px;border:1px solid #e0e0e0;border-radius:5px;background:none;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.d-btn:hover{border-color:#7a1a1a;color:#7a1a1a}
+.s-btn2{padding:4px 10px;border:1px solid #fcc;border-radius:5px;background:none;color:#c0392b;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.s-btn2:hover{background:#ffeaea}
+.yeni-form{border-top:1px solid #e8e8e8;padding-top:16px}
+.yeni-form h3{font-size:14px;font-weight:600;margin-bottom:12px;color:#1a1a1a}
+.kaydet-btn{width:100%;padding:10px;background:#7a1a1a;border:none;border-radius:7px;color:#fff;font-size:14px;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;transition:background 0.2s}
+.kaydet-btn:hover{background:#9b2020}
+.kapat2{display:block;text-align:center;color:#888;font-size:13px;margin-top:10px;cursor:pointer}
+.kapat2:hover{color:#7a1a1a}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-baslik">Kategoriler</div>
+  <div id="kat-menu"></div>
+</div>
+
+<!-- ANA İÇERİK -->
+<div class="main">
+  <div class="topbar">
+    <div class="search">
+      <span>🔍</span>
+      <input type="text" id="arama" placeholder="Ürün ara..." oninput="aramaYap()"/>
+    </div>
+    <div class="topbar-sag">
+      <select class="sort-sel" id="siralama" onchange="sirala()">
+        <option value="">Varsayılan Sıralama</option>
+        <option value="az">Ada Göre A-Z</option>
+        <option value="za">Ada Göre Z-A</option>
+        <option value="faz">Fiyat Artan</option>
+        <option value="fza">Fiyat Azalan</option>
+      </select>
+      <button class="sepet-btn" onclick="sepetAc()">
+        🛒 Sepet <span class="sepet-sayi" id="sepet-sayi">0</span>
+      </button>
+      <button class="admin-btn" onclick="adminAc()" title="Admin Paneli">⚙️</button>
+    </div>
+  </div>
+
+  <div class="breadcrumb" id="breadcrumb">Tüm Ürünler</div>
+
+  <div class="icerik">
+    <div class="icerik-ust">
+      <div>
+        <div class="icerik-baslik" id="icerik-baslik">Tüm Ürünler</div>
+        <div class="icerik-sayi" id="icerik-sayi"></div>
+      </div>
+    </div>
+
+    <div class="fiyat-uyari" id="fiyat-uyari" style="display:none">
+      🔒 Fiyatları görmek için lütfen giriş yapın.
+    </div>
+
+    <div class="urun-grid" id="urun-grid"></div>
+    <div class="sayfalama" id="sayfalama"></div>
+  </div>
+</div>
+</div>
+
+<!-- SEPET -->
+<div class="sepet-overlay" id="sepet-overlay" onclick="sepetKapat()"></div>
+<div class="sepet-panel" id="sepet-panel">
+  <div class="sepet-header">
+    <h2>🛒 Sepetim</h2>
+    <button class="kapat" onclick="sepetKapat()">✕</button>
+  </div>
+  <div class="sepet-items" id="sepet-items">
+    <div class="sepet-bos">Sepetiniz boş</div>
+  </div>
+  <div class="sepet-footer">
+    <textarea class="s-not" id="s-not" rows="3" placeholder="Notunuz / özel talebiniz..."></textarea>
+    <button class="teklif-btn" onclick="teklifAc()">📋 Teklif İste</button>
+    <button class="wp-btn" onclick="wpGonder()">💬 WhatsApp ile Gönder</button>
+  </div>
+</div>
+
+<!-- TEKLİF MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div id="teklif-form">
+      <h2>📋 Teklif Talebi</h2>
+      <div class="ozet">
+        <div class="ozet-baslik">Seçilen Ürünler</div>
+        <div id="ozet-liste"></div>
+      </div>
+      <div class="two">
+        <div class="f-grup"><label class="f-label">Ad</label><input class="f-input" type="text" id="t-ad" placeholder="Adınız"/></div>
+        <div class="f-grup"><label class="f-label">Soyad</label><input class="f-input" type="text" id="t-soyad" placeholder="Soyadınız"/></div>
+      </div>
+      <div class="f-grup"><label class="f-label">Telefon</label><input class="f-input" type="tel" id="t-tel" placeholder="05xx xxx xx xx"/></div>
+      <div class="f-grup"><label class="f-label">E-posta</label><input class="f-input" type="email" id="t-mail" placeholder="ornek@mail.com"/></div>
+      <div class="f-grup"><label class="f-label">Firma Adı</label><input class="f-input" type="text" id="t-firma" placeholder="Firma adınız (opsiyonel)"/></div>
+      <div class="f-grup"><label class="f-label">Kurulum Adresi</label><input class="f-input" type="text" id="t-adres" placeholder="İl / İlçe / Adres"/></div>
+      <div class="f-grup"><label class="f-label">Ek Notlar</label><textarea class="f-input" id="t-not" rows="3" placeholder="Özel talepleriniz..."></textarea></div>
+      <button class="gonder-btn" onclick="teklifGonder()">✅ Teklif Talebini Gönder</button>
+      <span class="iptal" onclick="modalKapat()">İptal</span>
+    </div>
+    <div class="basari" id="basari" style="display:none">
+      <div class="icon">✅</div>
+      <h3>Talebiniz Alındı!</h3>
+      <p>En kısa sürede size dönüş yapacağız.</p>
+      <button class="gonder-btn" style="margin-top:16px" onclick="modalKapat()">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMİN MODAL -->
+<div class="admin-overlay" id="admin-overlay">
+  <div class="admin-modal">
+    <div class="admin-ust">
+      <h2>⚙️ Admin Paneli — Ürün Yönetimi</h2>
+      <button class="kapat" onclick="adminKapat()" style="color:#1a1a1a">✕</button>
+    </div>
+    <div class="admin-icerik">
+      <div class="admin-list" id="admin-list"></div>
+      <div class="yeni-form">
+        <h3 id="form-baslik">➕ Yeni Ürün Ekle</h3>
+        <input type="hidden" id="duzenle-id"/>
+        <div class="two">
+          <div class="f-grup"><label class="f-label">Ürün Adı *</label><input class="f-input" type="text" id="a-ad" placeholder="Ürün adı"/></div>
+          <div class="f-grup"><label class="f-label">Marka</label><input class="f-input" type="text" id="a-marka" placeholder="Dahua, Hikvision..."/></div>
+        </div>
+        <div class="two">
+          <div class="f-grup"><label class="f-label">Kategori *</label><input class="f-input" type="text" id="a-kat" placeholder="Kamera, Alarm..."/></div>
+          <div class="f-grup"><label class="f-label">Alt Kategori</label><input class="f-input" type="text" id="a-altkat" placeholder="Dome, Bullet..."/></div>
+        </div>
+        <div class="two">
+          <div class="f-grup"><label class="f-label">Fiyat (₺)</label><input class="f-input" type="number" id="a-fiyat" placeholder="0"/></div>
+          <div class="f-grup"><label class="f-label">Ürün Kodu</label><input class="f-input" type="text" id="a-kod" placeholder="EKS-001"/></div>
+        </div>
+        <div class="f-grup"><label class="f-label">Açıklama</label><textarea class="f-input" id="a-aciklama" rows="2" placeholder="Ürün açıklaması..."></textarea></div>
+        <div class="f-grup"><label class="f-label">Görsel URL</label><input class="f-input" type="text" id="a-gorsel" placeholder="https://..."/></div>
+        <div class="f-grup"><label class="f-label">Emoji (görsel yoksa)</label><input class="f-input" type="text" id="a-emoji" placeholder="📷" maxlength="2"/></div>
+        <button class="kaydet-btn" onclick="urunKaydet()">💾 Kaydet</button>
+        <span class="kapat2" onclick="adminKapat()">Kapat</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+const cfg = {
+  apiKey:"AIzaSyAPNzKDw23jhVrrap0wj8yfr9cThXduu0U",
+  authDomain:"eksenguvenliksistemleri.firebaseapp.com",
+  projectId:"eksenguvenliksistemleri",
+  storageBucket:"eksenguvenliksistemleri.firebasestorage.app",
+  messagingSenderId:"109135506962",
+  appId:"1:109135506962:web:8f3dc26c918b85a6b472cb"
+};
+
+// =============================================
+// AYARLAR — KENDİ BİLGİLERİNİ BURAYA GİR
+// =============================================
+const WHATSAPP = "905XXXXXXXXX"; // Başında 90 olmak üzere
+const MAIL = "info@eksenguvenlik.com";
+const SAYFA_BASI = 24;
+// =============================================
+
+const app = initializeApp(cfg);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+let tumUrunler = [];
+let filtrelenen = [];
+let sepet = [];
+let sayfa = 1;
+let giris = false;
+let aktifKat = 'hepsi';
+let aktifAlt = null;
+
+// AUTH
+onAuthStateChanged(auth, u => {
+  giris = !!u;
+  document.getElementById('fiyat-uyari').style.display = giris ? 'none' : 'flex';
+  goster();
+});
+
+// VERİTABANI
+async function yukle() {
+  try {
+    const snap = await getDocs(collection(db, "urunler"));
+    tumUrunler = snap.docs.map(d => ({id:d.id,...d.data()}));
+    if (tumUrunler.length === 0) ornekEkle();
+    else { filtrelenen = [...tumUrunler]; katMenuOlustur(); goster(); }
+  } catch(e) { ornekEkle(); }
+}
+
+function ornekEkle() {
+  tumUrunler = [
+    {id:'1',ad:'IP Dome Kamera 4MP',marka:'Dahua',kat:'Kamera',alt:'Dome Kamera',fiyat:1250,kod:'DH-IPC-HDW1439T',aciklama:'4MP IR Fixed Dome Network Kamera',emoji:'📷'},
+    {id:'2',ad:'IP Bullet Kamera 8MP',marka:'Hikvision',kat:'Kamera',alt:'Bullet Kamera',fiyat:2200,kod:'DS-2CD2083G2',aciklama:'8MP AcuSense Bullet Kamera',emoji:'📷'},
+    {id:'3',ad:'PTZ Speed Dome 4MP',marka:'Dahua',kat:'Kamera',alt:'PTZ Kamera',fiyat:8500,kod:'SD49425XB',aciklama:'4MP 25x Optik Zoom PTZ Kamera',emoji:'📷'},
+    {id:'4',ad:'Dome Kamera 2MP',marka:'Hikvision',kat:'Kamera',alt:'Dome Kamera',fiyat:850,kod:'DS-2CD1123G0',aciklama:'2MP IR Fixed Dome Kamera',emoji:'📷'},
+    {id:'5',ad:'16 Kanal NVR 4K',marka:'Dahua',kat:'Kayıt Cihazı',alt:'NVR',fiyat:4500,kod:'NVR5216-16P',aciklama:'16 Kanal 4K NVR, 2xHDD Yuvası',emoji:'🖥️'},
+    {id:'6',ad:'8 Kanal DVR 5MP',marka:'Hikvision',kat:'Kayıt Cihazı',alt:'DVR',fiyat:2800,kod:'DS-7208HUHI',aciklama:'8 Kanal 5MP Turbo HD DVR',emoji:'🖥️'},
+    {id:'7',ad:'Kablosuz Alarm Paneli',marka:'Paradox',kat:'Alarm',alt:'Alarm Paneli',fiyat:3500,kod:'MG5050',aciklama:'32 Bölge Kablosuz Alarm Paneli',emoji:'🔔'},
+    {id:'8',ad:'PIR Hareket Dedektörü',marka:'Paradox',kat:'Alarm',alt:'Dedektör',fiyat:450,kod:'DG75',aciklama:'12m Menzil, Pet Bağışıklığı',emoji:'🔔'},
+    {id:'9',ad:'Yangın Alarm Paneli',marka:'Notifier',kat:'Yangın Sistemi',alt:'Panel',fiyat:4200,kod:'NFS-320',aciklama:'8 Bölge Konvansiyonel Panel',emoji:'🔥'},
+    {id:'10',ad:'Optik Duman Dedektörü',marka:'Apollo',kat:'Yangın Sistemi',alt:'Dedektör',fiyat:380,kod:'APO-55000',aciklama:'Optik Duman Dedektörü 24V',emoji:'🔥'},
+    {id:'11',ad:'Turnike Kapı Sistemi',marka:'Magnetic',kat:'Turnike',alt:'Turnike',fiyat:18500,kod:'MAG-TST180',aciklama:'Çift Yönlü, Paslanmaz Çelik',emoji:'🚧'},
+    {id:'12',ad:'Kart Okuyucu',marka:'HID',kat:'Turnike',alt:'Erişim Kontrol',fiyat:850,kod:'HID-R10',aciklama:'Mifare Kart Okuyucu RS-485',emoji:'🚧'},
+    {id:'13',ad:'Rack Kabinet 22U',marka:'Mirsan',kat:'Server',alt:'Rack',fiyat:5800,kod:'MRK-22U60',aciklama:'22U Duvar Tipi, Cam Kapı',emoji:'🖥️'},
+    {id:'14',ad:'PoE Switch 16 Port',marka:'Dahua',kat:'Aksesuar',alt:'Switch',fiyat:2100,kod:'PFS4218',aciklama:'16 Port PoE+ 2 Uplink',emoji:'🔧'},
+    {id:'15',ad:'Koaksiyel Kablo 100m',marka:'',kat:'Aksesuar',alt:'Kablo',fiyat:320,kod:'RG59-100M',aciklama:'RG59 Koaksiyel Kablo 100m',emoji:'🔧'},
+  ];
+  filtrelenen = [...tumUrunler];
+  katMenuOlustur();
+  goster();
+}
+
+function katMenuOlustur() {
+  const katMap = {};
+  tumUrunler.forEach(u => {
+    if (!katMap[u.kat]) katMap[u.kat] = new Set();
+    if (u.alt) katMap[u.kat].add(u.alt);
+  });
+
+  let html = `<div class="sb-item aktif" onclick="katSec('hepsi',null,this)" id="sb-hepsi">
+    Tüm Ürünler <span class="sb-sayi">${tumUrunler.length}</span>
+  </div>`;
+
+  Object.entries(katMap).forEach(([kat, altSet]) => {
+    const sayi = tumUrunler.filter(u => u.kat === kat).length;
+    html += `<div class="sb-item" onclick="katSec('${kat}',null,this)" id="sb-${kat.replace(/\s/g,'_')}">
+      ${kat} <span class="sb-sayi">${sayi}</span>
+    </div>`;
+    altSet.forEach(alt => {
+      html += `<div class="sb-alt" onclick="katSec('${kat}','${alt}',this)">${alt}</div>`;
+    });
+  });
+
+  document.getElementById('kat-menu').innerHTML = html;
+}
+
+window.katSec = function(kat, alt, el) {
+  aktifKat = kat; aktifAlt = alt; sayfa = 1;
+  document.querySelectorAll('.sb-item,.sb-alt').forEach(x => x.classList.remove('aktif'));
+  el.classList.add('aktif');
+
+  if (kat === 'hepsi') filtrelenen = [...tumUrunler];
+  else if (alt) filtrelened = tumUrunler.filter(u => u.kat === kat && u.alt === alt);
+  else filtrelened = tumUrunler.filter(u => u.kat === kat);
+
+  filtrelened = filtrelened || filtrelened;
+
+  const baslik = alt || (kat === 'hepsi' ? 'Tüm Ürünler' : kat);
+  document.getElementById('icerik-baslik').textContent = baslik;
+  document.getElementById('breadcrumb').innerHTML = kat === 'hepsi'
+    ? 'Tüm Ürünler'
+    : `Tüm Ürünler › ${kat}${alt ? ' › ' + alt : ''}`;
+
+  if (kat === 'hepsi') filtrelenen = [...tumUrunler];
+  else if (alt) filtrelenen = tumUrunler.filter(u => u.kat === kat && u.alt === alt);
+  else filtrelenen = tumUrunler.filter(u => u.kat === kat);
+
+  goster();
+};
+
+window.aramaYap = function() {
+  const q = document.getElementById('arama').value.toLowerCase();
+  filtrelenen = tumUrunler.filter(u =>
+    u.ad.toLowerCase().includes(q) ||
+    (u.marka||'').toLowerCase().includes(q) ||
+    (u.kod||'').toLowerCase().includes(q) ||
+    (u.kat||'').toLowerCase().includes(q)
+  );
+  sayfa = 1;
+  goster();
+};
+
+window.sirala = function() {
+  const s = document.getElementById('siralama').value;
+  if (s === 'az') filtrelenen.sort((a,b) => a.ad.localeCompare(b.ad));
+  else if (s === 'za') filtrelenen.sort((a,b) => b.ad.localeCompare(a.ad));
+  else if (s === 'faz') filtrelenen.sort((a,b) => a.fiyat - b.fiyat);
+  else if (s === 'fza') filtrelenen.sort((a,b) => b.fiyat - a.fiyat);
+  goster();
+};
+
+function goster() {
+  const bas = (sayfa - 1) * SAYFA_BASI;
+  const liste = filtrelenen.slice(bas, bas + SAYFA_BASI);
+  document.getElementById('icerik-sayi').textContent = filtrelenen.length + ' ürün bulundu';
+
+  const grid = document.getElementById('urun-grid');
+  if (liste.length === 0) { grid.innerHTML = '<div class="bos">Ürün bulunamadı.</div>'; document.getElementById('sayfalama').innerHTML = ''; return; }
+
+  grid.innerHTML = liste.map(u => `
+    <div class="urun-kart">
+      <div class="urun-gorsel">
+        ${u.gorsel ? `<img src="${u.gorsel}" alt="${u.ad}" onerror="this.parentElement.innerHTML='${u.emoji||'📦'}'"/>` : (u.emoji||'📦')}
+      </div>
+      <div class="urun-bilgi">
+        <div class="urun-marka">${u.marka||'&nbsp;'}</div>
+        <div class="urun-ad">${u.ad}</div>
+        <div class="urun-kod">${u.kod||''}</div>
+        <div class="urun-alt">
+          ${giris
+            ? `<div class="urun-fiyat">${Number(u.fiyat).toLocaleString('tr-TR')} ₺</div>`
+            : `<div class="urun-fiyat gizli">🔒 Giriş yapın</div>`
+          }
+          <button class="ekle-btn" onclick="ekle('${u.id}')">+ Sepet</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const toplamSayfa = Math.ceil(filtrelenen.length / SAYFA_BASI);
+  if (toplamSayfa <= 1) { document.getElementById('sayfalama').innerHTML = ''; return; }
+  document.getElementById('sayfalama').innerHTML = Array.from({length:toplamSayfa},(_,i) =>
+    `<button class="sayfa-btn ${i+1===sayfa?'aktif':''}" onclick="sayfaDegistir(${i+1})">${i+1}</button>`
+  ).join('');
+}
+
+window.sayfaDegistir = function(s) { sayfa = s; goster(); window.scrollTo(0,0); };
+
+// SEPET
+window.ekle = function(id) {
+  const u = tumUrunler.find(x => x.id === id);
+  if (!u) return;
+  const m = sepet.find(x => x.id === id);
+  if (m) m.adet++;
+  else sepet.push({...u, adet:1});
+  sepetGuncelle();
+  sepetAc();
+};
+
+function sepetGuncelle() {
+  const sayi = sepet.reduce((t,x) => t+x.adet, 0);
+  document.getElementById('sepet-sayi').textContent = sayi;
+  const el = document.getElementById('sepet-items');
+  if (sepet.length === 0) { el.innerHTML = '<div class="sepet-bos">Sepetiniz boş</div>'; return; }
+  el.innerHTML = sepet.map(s => `
+    <div class="sepet-item">
+      <div class="s-gorsel">${s.gorsel?`<img src="${s.gorsel}"/>`:(s.emoji||'📦')}</div>
+      <div class="s-bilgi">
+        <div class="s-ad">${s.ad}</div>
+        <div class="s-kat">${s.kat}</div>
+        <div class="s-adet">
+          <button class="a-btn" onclick="adet('${s.id}',-1)">−</button>
+          <span class="a-sayi">${s.adet}</span>
+          <button class="a-btn" onclick="adet('${s.id}',1)">+</button>
+        </div>
+      </div>
+      <button class="s-sil" onclick="cikar('${s.id}')">🗑</button>
+    </div>
+  `).join('');
+}
+
+window.adet = function(id, m) {
+  const item = sepet.find(x => x.id === id);
+  if (!item) return;
+  item.adet += m;
+  if (item.adet <= 0) cikar(id);
+  else sepetGuncelle();
+};
+
+window.cikar = function(id) { sepet = sepet.filter(x => x.id !== id); sepetGuncelle(); };
+window.sepetAc = function() { document.getElementById('sepet-overlay').classList.add('aktif'); document.getElementById('sepet-panel').classList.add('aktif'); };
+window.sepetKapat = function() { document.getElementById('sepet-overlay').classList.remove('aktif'); document.getElementById('sepet-panel').classList.remove('aktif'); };
+
+// TEKLİF
+window.teklifAc = function() {
+  if (sepet.length === 0) { alert('Sepetiniz boş!'); return; }
+  document.getElementById('ozet-liste').innerHTML = sepet.map(s =>
+    `<div class="ozet-item"><span>${s.emoji||'📦'} ${s.ad}</span><span>${s.adet} adet</span></div>`
+  ).join('');
+  document.getElementById('teklif-form').style.display = 'block';
+  document.getElementById('basari').style.display = 'none';
+  document.getElementById('modal-overlay').classList.add('aktif');
+};
+
+window.modalKapat = function() { document.getElementById('modal-overlay').classList.remove('aktif'); };
+
+window.teklifGonder = function() {
+  const ad = document.getElementById('t-ad').value;
+  const tel = document.getElementById('t-tel').value;
+  const mail = document.getElementById('t-mail').value;
+  if (!ad || !tel || !mail) { alert('Lütfen ad, telefon ve e-posta girin!'); return; }
+  const liste = sepet.map(s => `- ${s.ad} (${s.kod||''}) x${s.adet}`).join('%0A');
+  const body = `Teklif Talebi%0A%0AAd: ${ad} ${document.getElementById('t-soyad').value}%0ATel: ${tel}%0AMail: ${mail}%0AFirma: ${document.getElementById('t-firma').value}%0AAdres: ${document.getElementById('t-adres').value}%0A%0AÜrünler:%0A${liste}%0A%0ANot: ${document.getElementById('t-not').value}`;
+  window.open(`mailto:${MAIL}?subject=Teklif Talebi - ${ad}&body=${body}`);
+  document.getElementById('teklif-form').style.display = 'none';
+  document.getElementById('basari').style.display = 'block';
+};
+
+window.wpGonder = function() {
+  if (sepet.length === 0) { alert('Sepetiniz boş!'); return; }
+  const liste = sepet.map(s => `• ${s.ad} - ${s.adet} adet`).join('\n');
+  const not = document.getElementById('s-not').value;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Merhaba, teklif almak istiyorum:\n\n'+liste+(not?'\n\nNot: '+not:''))}`);
+};
+
+// ADMİN
+window.adminAc = function() { adminListesi(); document.getElementById('admin-overlay').classList.add('aktif'); };
+window.adminKapat = function() {
+  document.getElementById('admin-overlay').classList.remove('aktif');
+  document.getElementById('duzenle-id').value = '';
+  document.getElementById('form-baslik').textContent = '➕ Yeni Ürün Ekle';
+  ['a-ad','a-marka','a-kat','a-altkat','a-fiyat','a-kod','a-aciklama','a-gorsel','a-emoji'].forEach(id => document.getElementById(id).value = '');
+};
+
+function adminListesi() {
+  document.getElementById('admin-list').innerHTML = tumUrunler.map(u => `
+    <div class="admin-item">
+      <div class="admin-item-sol">
+        <span class="admin-item-emoji">${u.emoji||'📦'}</span>
+        <div>
+          <div class="admin-item-ad">${u.ad}</div>
+          <div class="admin-item-kat">${u.kat}${u.alt?' › '+u.alt:''} • ${u.kod||''} • ${Number(u.fiyat).toLocaleString('tr-TR')} ₺</div>
+        </div>
+      </div>
+      <div class="admin-butonlar">
+        <button class="d-btn" onclick="duzenle('${u.id}')">✏️</button>
+        <button class="s-btn2" onclick="sil('${u.id}')">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.duzenle = function(id) {
+  const u = tumUrunler.find(x => x.id === id);
+  if (!u) return;
+  document.getElementById('duzenle-id').value = id;
+  document.getElementById('a-ad').value = u.ad||'';
+  document.getElementById('a-marka').value = u.marka||'';
+  document.getElementById('a-kat').value = u.kat||'';
+  document.getElementById('a-altkat').value = u.alt||'';
+  document.getElementById('a-fiyat').value = u.fiyat||'';
+  document.getElementById('a-kod').value = u.kod||'';
+  document.getElementById('a-aciklama').value = u.aciklama||'';
+  document.getElementById('a-gorsel').value = u.gorsel||'';
+  document.getElementById('a-emoji').value = u.emoji||'';
+  document.getElementById('form-baslik').textContent = '✏️ Ürünü Düzenle';
+};
+
+window.urunKaydet = async function() {
+  const veri = {
+    ad: document.getElementById('a-ad').value,
+    marka: document.getElementById('a-marka').value,
+    kat: document.getElementById('a-kat').value,
+    alt: document.getElementById('a-altkat').value,
+    fiyat: Number(document.getElementById('a-fiyat').value),
+    kod: document.getElementById('a-kod').value,
+    aciklama: document.getElementById('a-aciklama').value,
+    gorsel: document.getElementById('a-gorsel').value,
+    emoji: document.getElementById('a-emoji').value || '📦'
+  };
+  if (!veri.ad || !veri.kat) { alert('Ürün adı ve kategori zorunlu!'); return; }
+  const dId = document.getElementById('duzenle-id').value;
+  try {
+    if (dId) { await updateDoc(doc(db,"urunler",dId), veri); const i = tumUrunler.findIndex(x=>x.id===dId); if(i>-1) tumUrunler[i]={id:dId,...veri}; }
+    else { const ref = await addDoc(collection(db,"urunler"), veri); tumUrunler.push({id:ref.id,...veri}); }
+  } catch(e) {
+    if (dId) { const i = tumUrunler.findIndex(x=>x.id===dId); if(i>-1) tumUrunler[i]={id:dId,...veri}; }
+    else tumUrunler.push({id:Date.now().toString(),...veri});
+  }
+  filtrelenen = [...tumUrunler];
+  katMenuOlustur(); goster(); adminListesi();
+  adminKapat();
+  alert('Ürün kaydedildi! ✅');
+};
+
+window.sil = async function(id) {
+  if (!confirm('Bu ürünü silmek istiyorsunuz?')) return;
+  try { await deleteDoc(doc(db,"urunler",id)); } catch(e) {}
+  tumUrunler = tumUrunler.filter(x=>x.id!==id);
+  filtrelenen = filtrelenen.filter(x=>x.id!==id);
+  katMenuOlustur(); goster(); adminListesi();
+};
+
+yukle();
+</script>
+</body>
+</html>
